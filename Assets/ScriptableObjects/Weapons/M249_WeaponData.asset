@@ -24,6 +24,6 @@ MonoBehaviour:
   projectileRadius: 0.08
   hitLayers:
     serializedVersion: 2
-    m_Bits: 183
+    m_Bits: 439
   initialPoolSize: 50
   maxPoolSize: 100

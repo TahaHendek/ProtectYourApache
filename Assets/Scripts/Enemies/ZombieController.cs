@@ -1,0 +1,289 @@
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+
+[RequireComponent(typeof(NavMeshAgent))]
+public class ZombieController : MonoBehaviour, IDamageable
+{
+    [Header("References")]
+    [Tooltip("Boş bırakılırsa alt objelerdeki ilk collider otomatik bulunur")]
+    [SerializeField] private Collider hitCollider;
+
+    [Header("Performance Settings")]
+    [Tooltip("Her karede yol hesaplamak yerine bu saniye aralığında SetDestination çağrılır")]
+    [Min(0.05f)]
+    [SerializeField] private float destinationUpdateInterval = 0.25f;
+
+    public ZombieState CurrentState {get; private set;}
+
+    public event Action OnSpawned;
+    public event Action OnAttacked;
+    public event Action OnDied;
+
+    private NavMeshAgent _agent;
+    private ApacheHealth _target;
+    private Action<ZombieController> _onReturnToPool;
+    private Action<int> _onKilledWithReward;
+
+    private float _currentHealth;
+    private float _attackDamage;
+    private float _attackRangeSqr;
+    private float _attackCooldown;
+    private float _deathDespawnDelay;
+    private int _rewardMoney;
+
+    private float _attackTimer;
+    private float _destinationUpdateTimer;
+    private float _deathTimer;
+    private bool _isReturning;
+
+    private void Awake() {
+        EnsureReferences();
+    }
+
+    private void Update() {
+        if (CurrentState == ZombieState.Dead)
+        {
+            if (_isReturning)
+            {
+                return;
+            }
+
+            _deathTimer -= Time.deltaTime;
+
+            if (_deathTimer <= 0f)
+            {
+                ReturnToPool();
+            }
+
+            return;
+        }
+
+        if (_target == null || _target.IsDestroyed)
+        {
+            StopAgent();
+            return;
+        }
+
+        Vector3 targetPoint = _target.GetClosestPoint(transform.position);
+
+        if (IsWithinAttackRange(targetPoint))
+        {
+            if (CurrentState != ZombieState.Attacking)
+            {
+                CurrentState = ZombieState.Attacking;
+                StopAgent();
+                _attackTimer = 0f;
+            }
+
+            HandleAttacking(targetPoint);
+        }
+        else
+        {
+            if (CurrentState != ZombieState.Chasing)
+            {
+                CurrentState = ZombieState.Chasing;
+                _destinationUpdateTimer = 0f;
+            }
+
+            HandleChasing(targetPoint);
+        }
+    }
+
+    public void Initialize(Action<ZombieController> onReturnToPool, Action<int> onKilledWithReward)
+    {
+        _onReturnToPool = onReturnToPool;
+        _onKilledWithReward = onKilledWithReward;
+        EnsureReferences();
+    }
+
+    public void Spawn(Vector3 position, Quaternion rotation, ZombieDataSO data, ApacheHealth target)
+    {
+        _target = target;
+        _currentHealth = data.MaxHealth;
+        _attackDamage = data.AttackDamage;
+        _attackRangeSqr = data.AttackRange * data.AttackRange;
+        _attackCooldown = data.AttackCooldown;
+        _deathDespawnDelay = data.DeathDespawnDelay;
+        _rewardMoney = data.RewardMoney;
+
+        _attackTimer = 0f;
+        _destinationUpdateTimer = 0f;
+        _deathTimer = 0f;
+        _isReturning = false;
+
+        CurrentState = ZombieState.Chasing;
+
+        if (hitCollider != null)
+        {
+            hitCollider.enabled = true;
+        }
+
+        transform.SetPositionAndRotation(position, rotation);
+
+        _agent.enabled = true;
+        _agent.speed = data.MoveSpeed;
+        _agent.angularSpeed = data.AngularSpeed;
+        _agent.acceleration = data.Acceleration;
+        _agent.stoppingDistance = Mathf.Max(0.1f, data.AttackRange * 0.75f);
+
+        if (_agent.isOnNavMesh)
+        {
+            _agent.Warp(position);
+            _agent.isStopped = false;
+            UpdateDestination(_target.GetClosestPoint(transform.position));
+        }
+
+        OnSpawned?.Invoke();
+    }
+
+    public void Deactivate()
+    {
+        if (_agent == null)
+        {
+            return;
+        }
+
+        if (_agent.isOnNavMesh)
+        {
+            _agent.isStopped = true;
+            _agent.ResetPath();
+        }
+
+        _agent.enabled = false;
+    }
+
+    public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitNormal)
+    {
+        if (CurrentState == ZombieState.Dead || amount <= 0f)
+        {
+            return;
+        }
+
+        _currentHealth -= amount;
+
+        if (_currentHealth <= 0f)
+        {
+            Die();
+        }
+    }
+
+    private void HandleChasing(Vector3 targetPoint)
+    {
+        _destinationUpdateTimer -= Time.deltaTime;
+
+        if (_destinationUpdateTimer <= 0f)
+        {
+            UpdateDestination(targetPoint);
+            _destinationUpdateTimer = destinationUpdateInterval;
+        }
+    }
+
+    private void HandleAttacking(Vector3 targetPoint)
+    {
+        FaceTarget(targetPoint);
+
+        _attackTimer -= Time.deltaTime;
+
+        if (_attackTimer <= 0f)
+        {
+            _target.ApplyDamage(_attackDamage);
+            OnAttacked?.Invoke();
+            _attackTimer = _attackCooldown;
+        }
+    }
+
+    private void UpdateDestination(Vector3 targetPoint)
+    {
+        if (!_agent.isOnNavMesh)
+        {
+            return;
+        }
+
+        _agent.isStopped = false;
+        _agent.SetDestination(targetPoint);
+    }
+
+    private void StopAgent()
+    {
+        if (!_agent.isOnNavMesh)
+        {
+            return;
+        }
+
+        _agent.isStopped = true;
+        _agent.ResetPath();
+    }
+
+    private bool IsWithinAttackRange(Vector3 targetPoint)
+    {
+        Vector3 toTarget = targetPoint - transform.position;
+        toTarget.y = 0f;
+        return toTarget.sqrMagnitude <= _attackRangeSqr;
+    }
+
+    private void FaceTarget(Vector3 targetPoint)
+    {
+        Vector3 direction = targetPoint - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return;
+        }
+
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _agent.angularSpeed * Time.deltaTime);
+    }
+
+    private void Die()
+    {
+        if (CurrentState == ZombieState.Dead)
+        {
+            return;
+        }
+
+        CurrentState = ZombieState.Dead;
+        StopAgent();
+
+        if (hitCollider != null)
+        {
+            hitCollider.enabled = false;
+        }
+
+        OnDied?.Invoke();
+        _onKilledWithReward?.Invoke(_rewardMoney);
+
+        _deathTimer = _deathDespawnDelay;
+
+        if (_deathTimer <= 0f)
+        {
+            ReturnToPool();
+        }
+    }
+
+    private void ReturnToPool()
+    {
+        if (_isReturning)
+        {
+            return;
+        }
+
+        _isReturning = true;
+        _onReturnToPool?.Invoke(this);
+    }
+
+    private void EnsureReferences()
+    {
+        if (_agent == null)
+        {
+            _agent = GetComponent<NavMeshAgent>();
+            _agent.enabled = false;
+        }
+
+        if (hitCollider == null)
+        {
+            hitCollider = GetComponentInChildren<Collider>();
+        }
+    }
+}
