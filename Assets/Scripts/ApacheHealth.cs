@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class ApacheHealth : MonoBehaviour
+public class ApacheHealth : MonoBehaviour, IHealth
 {
     [Header("Healht Settings")]
     [Min(1f)]

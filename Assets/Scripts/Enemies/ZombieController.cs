@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class ZombieController : MonoBehaviour, IDamageable
+public class ZombieController : MonoBehaviour, IDamageable, IHealth
 {
     [Header("References")]
     [Tooltip("Boş bırakılırsa alt objelerdeki ilk collider otomatik bulunur")]
@@ -15,7 +15,10 @@ public class ZombieController : MonoBehaviour, IDamageable
     [SerializeField] private float destinationUpdateInterval = 0.25f;
 
     public ZombieState CurrentState {get; private set;}
+    public float CurrentHealth => _currentHealth;
+    public float MaxHealth => _maxHealth;
 
+    public event Action<float, float> OnHealthChanged;
     public event Action OnSpawned;
     public event Action OnAttacked;
     public event Action OnDied;
@@ -26,6 +29,7 @@ public class ZombieController : MonoBehaviour, IDamageable
     private Action<int> _onKilledWithReward;
 
     private float _currentHealth;
+    private float _maxHealth;
     private float _attackDamage;
     private float _attackRangeSqr;
     private float _attackCooldown;
@@ -100,6 +104,7 @@ public class ZombieController : MonoBehaviour, IDamageable
     public void Spawn(Vector3 position, Quaternion rotation, ZombieDataSO data, ApacheHealth target)
     {
         _target = target;
+        _maxHealth = data.MaxHealth;
         _currentHealth = data.MaxHealth;
         _attackDamage = data.AttackDamage;
         _attackRangeSqr = data.AttackRange * data.AttackRange;
@@ -134,6 +139,7 @@ public class ZombieController : MonoBehaviour, IDamageable
             UpdateDestination(_target.GetClosestPoint(transform.position));
         }
 
+        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
         OnSpawned?.Invoke();
     }
 
@@ -160,7 +166,8 @@ public class ZombieController : MonoBehaviour, IDamageable
             return;
         }
 
-        _currentHealth -= amount;
+        _currentHealth = Mathf.Max(0f, _currentHealth - amount);
+        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
 
         if (_currentHealth <= 0f)
         {
