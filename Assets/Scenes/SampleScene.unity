@@ -211,6 +211,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 388806419}
     m_Modifications:
+    - target: {fileID: 4525731388582543543, guid: f6484a2b110173f4eb8acf62bdf0a4ab, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8218423700572866231, guid: f6484a2b110173f4eb8acf62bdf0a4ab, type: 3}
       propertyPath: m_Name
       value: GiftBox3
@@ -273,6 +277,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 388806419}
     m_Modifications:
+    - target: {fileID: 3644428992631039392, guid: b9911e7c28bec5847a766521a730d855, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6167770690671735706, guid: b9911e7c28bec5847a766521a730d855, type: 3}
       propertyPath: m_Name
       value: GiftBox2
@@ -632,6 +640,14 @@ PrefabInstance:
     - target: {fileID: 923157009472072709, guid: 6f0866a8b73dee64f91be375e4ec2464, type: 3}
       propertyPath: m_Layer
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1041248607057851599, guid: 6f0866a8b73dee64f91be375e4ec2464, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1041248607343988379, guid: 6f0866a8b73dee64f91be375e4ec2464, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1054909602756363883, guid: 6f0866a8b73dee64f91be375e4ec2464, type: 3}
       propertyPath: m_Layer
@@ -1896,7 +1912,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -2483,6 +2499,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GiftBox1
       objectReference: {fileID: 0}
+    - target: {fileID: 9100322050941052790, guid: 4c5e37663f364ef4a979e5e0f07ceb2f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2745,7 +2765,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -4107,7 +4127,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -4269,7 +4289,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -4633,11 +4653,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.858, y: 1.963, z: 6.852}
+  m_Extents: {x: 1.61, y: 1.963, z: 5.515}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.012, y: 1.8550001, z: 0.256}
+  m_Center: {x: -0.012, y: 1.8550001, z: 0.73}
   m_TimeToStationary: 0.5
 --- !u!65 &4526592295360232082
 BoxCollider:
@@ -4658,8 +4678,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5.7164564, y: 3.9263558, z: 13.795999}
-  m_Center: {x: -0.01213122, y: 1.8545408, z: 0.7106128}
+  m_Size: {x: 2.895448, y: 3.9263558, z: 10.466377}
+  m_Center: {x: -0.012131082, y: 1.8545408, z: 0.7106127}
 --- !u!114 &4526592295360232083
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4672,7 +4692,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7cf55426b9874ca498e20657a28847cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ApacheHealth
-  maxHealth: 500
+  maxHealth: 1000
   targetCollider: {fileID: 4526592295360232082}
 --- !u!33 &4838373810853515538
 MeshFilter:
@@ -4707,7 +4727,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -4729,7 +4749,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30

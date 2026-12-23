@@ -42,10 +42,12 @@ public class ApacheHealth : MonoBehaviour, IHealth
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
-        if (CurrentHealth < 0f)
+        if (CurrentHealth <= 0f)
         {
             IsDestroyed = true;
+            Debug.Log("APACHE PATLADI!!!");
             OnDestroyed?.Invoke();
+            Destroy(gameObject);
         }
     }
 

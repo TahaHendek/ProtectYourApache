@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDataSO
   zombieName: Basic Zombie
   prefab: {fileID: 3174184442865020800, guid: d40e214a1b3c70e49a879af519b6e029, type: 3}
-  maxHealth: 45
+  maxHealth: 50
   rewardMoney: 25
   moveSpeed: 2.5
   angularSpeed: 360
   acceleration: 12
   attackDamage: 10
-  attackRange: 1.8
+  attackRange: 0.7
   attackCooldown: 1.2
   deathDespawnDelay: 2
   initialPoolSize: 20

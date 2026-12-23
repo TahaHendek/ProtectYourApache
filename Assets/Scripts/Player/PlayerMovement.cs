@@ -37,8 +37,8 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 input = _playerInputReader.MoveInput;
 
-        Vector3 moveDirection = (transform.right * input.x) + (transform.forward * input.y);
-
+        Vector3 moveDirection = new Vector3(input.x, 0f, input.y);
+        
         if (moveDirection.sqrMagnitude > 1f)
         {
             moveDirection.Normalize();

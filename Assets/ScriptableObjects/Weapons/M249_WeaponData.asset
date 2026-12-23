@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDataSO
   weaponName: M249
   fireMod: 0
-  damage: 15
+  damage: 25
   fireRate: 10
   projectilesPerShot: 1
   spreadAngle: 0
