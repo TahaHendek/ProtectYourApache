@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 683ee1a1d352e4040a34397a0c260ec7, type: 3}
+  m_Name: Basic_BarricadeData
+  m_EditorClassIdentifier: Assembly-CSharp::BarricadeDataSO
+  barricadeName: Barricade
+  shopItem: {fileID: 11400000, guid: 3834186aadb5f8a4ba22e34b479befc5, type: 2}
+  prefab: {fileID: 8485074575389784819, guid: 808e639f65fe78d4d84a779938ea5176, type: 3}
+  maxHealth: 150
+  rotationStep: 45
+  placementCheckSize: {x: 0.72, y: 0.58, z: 0.72}
+  placementCheckCenter: {x: 0.007, y: 0.34, z: -0.01}
+  placementYOffset: 0

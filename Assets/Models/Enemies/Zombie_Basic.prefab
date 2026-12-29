@@ -151,6 +151,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZombieController
   hitCollider: {fileID: 4130207009499727632}
   destinationUpdateInterval: 0.25
+  barricadeLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  barricadeDetectRadius: 3
+  targetScanInterval: 0.35
 --- !u!114 &5186850906028045434
 MonoBehaviour:
   m_ObjectHideFlags: 0

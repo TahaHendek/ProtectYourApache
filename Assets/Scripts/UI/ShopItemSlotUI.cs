@@ -92,7 +92,7 @@ public class ShopItemSlotUI : MonoBehaviour
 
     private void UnsubscribeFromCurrency()
     {
-        if (_isSubscribed || currencyManager == null)
+        if (!_isSubscribed || currencyManager == null)
         {
             return;
         }

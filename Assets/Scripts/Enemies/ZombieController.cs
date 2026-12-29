@@ -14,9 +14,20 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
     [Min(0.05f)]
     [SerializeField] private float destinationUpdateInterval = 0.25f;
 
+    [Header("Target Settings")]
+    [SerializeField] private LayerMask barricadeLayers;
+
+    [Min(0.5f)]
+    [SerializeField] private float barricadeDetectRadius = 3f;
+
+    [Min(0.05f)]
+    [SerializeField] private float targetScanInterval = 0.35f;
+
     public ZombieState CurrentState {get; private set;}
     public float CurrentHealth => _currentHealth;
     public float MaxHealth => _maxHealth;
+
+    private static readonly Collider[] _targetBuffer = new Collider[8];
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnSpawned;
@@ -24,7 +35,8 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
     public event Action OnDied;
 
     private NavMeshAgent _agent;
-    private ApacheHealth _target;
+    private IZombieTarget _primaryTarget;
+    private IZombieTarget _currentTarget;
     private Action<ZombieController> _onReturnToPool;
     private Action<int> _onKilledWithReward;
 
@@ -35,6 +47,7 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
     private float _attackCooldown;
     private float _deathDespawnDelay;
     private int _rewardMoney;
+    private float _targetScanTimer;
 
     private float _attackTimer;
     private float _destinationUpdateTimer;
@@ -63,13 +76,34 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
             return;
         }
 
-        if (_target == null || _target.IsDestroyed)
+        if (!IsTargetValid(_primaryTarget))
         {
             StopAgent();
             return;
         }
 
-        Vector3 targetPoint = _target.GetClosestPoint(transform.position);
+        if (!IsTargetValid(_currentTarget))
+        {
+            _currentTarget = _primaryTarget;
+            _destinationUpdateTimer = 0f;
+        }
+
+        _targetScanTimer -= Time.deltaTime;
+
+        if (_targetScanTimer <= 0f)
+        {
+            IZombieTarget bestTarget = FindBestTarget();
+
+            if (bestTarget != null && bestTarget != _currentTarget)
+            {
+                _currentTarget = bestTarget;
+                _destinationUpdateTimer = 0f;
+            }
+
+            _targetScanTimer = targetScanInterval;
+        }
+
+        Vector3 targetPoint = _currentTarget.GetClosestPoint(transform.position);
 
         if (IsWithinAttackRange(targetPoint))
         {
@@ -101,9 +135,10 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
         EnsureReferences();
     }
 
-    public void Spawn(Vector3 position, Quaternion rotation, ZombieDataSO data, ApacheHealth target)
+    public void Spawn(Vector3 position, Quaternion rotation, ZombieDataSO data, IZombieTarget target)
     {
-        _target = target;
+        _primaryTarget = target;
+        _currentTarget = target;
         _maxHealth = data.MaxHealth;
         _currentHealth = data.MaxHealth;
         _attackDamage = data.AttackDamage;
@@ -112,6 +147,7 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
         _deathDespawnDelay = data.DeathDespawnDelay;
         _rewardMoney = data.RewardMoney;
 
+        _targetScanTimer = UnityEngine.Random.Range(0f, targetScanInterval);
         _attackTimer = 0f;
         _destinationUpdateTimer = 0f;
         _deathTimer = 0f;
@@ -136,7 +172,7 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
         {
             _agent.Warp(position);
             _agent.isStopped = false;
-            UpdateDestination(_target.GetClosestPoint(transform.position));
+            UpdateDestination(_currentTarget.GetClosestPoint(transform.position));
         }
 
         OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
@@ -157,6 +193,8 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
         }
 
         _agent.enabled = false;
+        _primaryTarget = null;
+        _currentTarget = null;
     }
 
     public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitNormal)
@@ -194,9 +232,12 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
 
         if (_attackTimer <= 0f)
         {
-            _target.ApplyDamage(_attackDamage);
-            OnAttacked?.Invoke();
-            _attackTimer = _attackCooldown;
+            if(IsTargetValid(_currentTarget))
+            {
+                _currentTarget.ApplyDamage(_attackDamage);
+                OnAttacked?.Invoke();
+                _attackTimer = _attackCooldown;
+            }
         }
     }
 
@@ -224,9 +265,7 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
 
     private bool IsWithinAttackRange(Vector3 targetPoint)
     {
-        Vector3 toTarget = targetPoint - transform.position;
-        toTarget.y = 0f;
-        return toTarget.sqrMagnitude <= _attackRangeSqr;
+        return GetPlanarDistanceSqr(targetPoint) <= _attackRangeSqr;
     }
 
     private void FaceTarget(Vector3 targetPoint)
@@ -292,5 +331,51 @@ public class ZombieController : MonoBehaviour, IDamageable, IHealth
         {
             hitCollider = GetComponentInChildren<Collider>();
         }
+    }
+
+    private IZombieTarget FindBestTarget()
+    {
+        if (!IsTargetValid(_primaryTarget))
+        {
+            return null;
+        }
+
+        float primaryDistSqr = GetPlanarDistanceSqr(_primaryTarget.GetClosestPoint(transform.position));
+        IZombieTarget bestTarget = _primaryTarget;
+        float bestDistSqr = primaryDistSqr;
+
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, barricadeDetectRadius, _targetBuffer, barricadeLayers, QueryTriggerInteraction.Ignore);
+
+        for(int i = 0; i < hitCount; i++)
+        {
+            IZombieTarget candidate = _targetBuffer[i].GetComponentInParent<IZombieTarget>();
+
+            if (!IsTargetValid(candidate) || candidate == _primaryTarget)
+            {
+                continue;
+            }
+
+            float distance = GetPlanarDistanceSqr(candidate.GetClosestPoint(transform.position));
+
+            if (distance < bestDistSqr)
+            {
+                bestTarget = candidate;
+                bestDistSqr = distance;
+            }
+        }
+
+        return bestTarget;
+    }
+
+    private static bool IsTargetValid(IZombieTarget zombieTarget)
+    {
+        return zombieTarget != null && !zombieTarget.IsDestroyed;
+    }
+
+    private float GetPlanarDistanceSqr(Vector3 targetPoint)
+    {
+        Vector3 toTarget = targetPoint - transform.position;
+        toTarget.y = 0f;
+        return toTarget.sqrMagnitude;
     }
 }

@@ -6,6 +6,9 @@ public class PlayerInputReader : MonoBehaviour
     public Vector2 AimScreenPosition {get; private set;}
     public bool IsFirePressed {get; private set;}
     public bool WasFirePressedThisFrame {get; private set;}
+    public bool WasRotateLeftPressedThisFrame {get; private set;}
+    public bool WasRotateRightPressedThisFrame {get; private set;}
+    public bool WasCancelPressedThisFrame {get; private set;}
 
     private PlayerControls _playerControls;
 
@@ -26,5 +29,8 @@ public class PlayerInputReader : MonoBehaviour
         AimScreenPosition = _playerControls.Player.Aim.ReadValue<Vector2>();
         IsFirePressed = _playerControls.Player.Fire.IsPressed();
         WasFirePressedThisFrame = _playerControls.Player.Fire.WasPressedThisFrame();
+        WasRotateLeftPressedThisFrame = _playerControls.Player.RotateLeft.WasPressedThisFrame();
+        WasRotateRightPressedThisFrame = _playerControls.Player.RotateRight.WasPressedThisFrame();
+        WasCancelPressedThisFrame = _playerControls.Player.CancelPlacement.WasPressedThisFrame();
     }
 }

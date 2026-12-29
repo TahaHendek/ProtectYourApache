@@ -39,9 +39,9 @@ public class ZombiePool : IDisposable
 
     public void Dispose()
     {
-        _pool.Dispose();
+        _pool?.Dispose();
 
-        if (_container == null)
+        if (_container != null)
         {
             UnityEngine.Object.Destroy(_container.gameObject);
         }

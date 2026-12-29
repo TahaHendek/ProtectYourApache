@@ -12,6 +12,8 @@ public class PlayerWeaponController : MonoBehaviour
 
     private PlayerInputReader _inputReader;
     private float _fireTimer;
+    private bool _isFiringBlocked;
+    private bool _waitForFireRelease;
 
     private void Awake() {
         _inputReader = GetComponent<PlayerInputReader>();
@@ -38,6 +40,21 @@ public class PlayerWeaponController : MonoBehaviour
         if (_fireTimer > 0f)
         {
             _fireTimer -= Time.deltaTime;
+        }
+
+        if (_isFiringBlocked)
+        {
+            return;
+        }
+
+        if (_waitForFireRelease)
+        {
+            if (!_inputReader.IsFirePressed)
+            {
+                _waitForFireRelease = false;
+            }
+
+            return;
         }
 
         if (!ShouldFireThisFrame())
@@ -76,6 +93,23 @@ public class PlayerWeaponController : MonoBehaviour
         if (activeWeapon != null && activeWeapon.ProjectilePrefab != null)
         {
             GetOrCreatePool(activeWeapon);
+        }
+    }
+
+    public void SetFiringBlocked(bool blocked)
+    {
+        _isFiringBlocked = blocked;
+
+        if (!blocked)
+        {
+            if (_inputReader != null && _inputReader.IsFirePressed)
+            {
+                _waitForFireRelease = true;
+            }
+            else
+            {
+                _waitForFireRelease = false;
+            }
         }
     }
 

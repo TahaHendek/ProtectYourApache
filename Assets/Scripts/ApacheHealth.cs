@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class ApacheHealth : MonoBehaviour, IHealth
+public class ApacheHealth : MonoBehaviour, IHealth, IZombieTarget
 {
     [Header("Healht Settings")]
     [Min(1f)]
@@ -14,6 +14,7 @@ public class ApacheHealth : MonoBehaviour, IHealth
     public float CurrentHealth {get; private set;}
     public float MaxHealth => maxHealth;
     public bool IsDestroyed {get; private set;}
+    public Vector3 Position => transform.position;
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnDestroyed;
